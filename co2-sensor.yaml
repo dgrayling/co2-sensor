@@ -1,0 +1,47 @@
+# CO2 sensor: Wemos D1 mini + MH-Z19B, for ESPHome / Home Assistant.
+# Updated from the video's config (2023) to current ESPHome syntax.
+
+esphome:
+  name: co2-sensor
+
+esp8266:
+  board: d1_mini
+
+logger:
+  baud_rate: 0   # serial logging off: the sensor uses the hardware UART (GPIO1/GPIO3)
+
+api:
+  encryption:
+    key: !secret co2_api_key   # ESPHome generates one when you create the device; paste it here
+
+ota:
+  - platform: esphome
+    password: !secret co2_ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Optional static IP, as in the video. Use a free address on your own network.
+  # manual_ip:
+  #   static_ip: 192.168.1.206
+  #   gateway: 192.168.1.1
+  #   subnet: 255.255.255.0
+  ap:   # fallback hotspot if it can't join your Wi-Fi
+    ssid: "co2-sensor-fallback"
+    password: !secret co2_ap_password
+
+captive_portal:
+
+uart:
+  rx_pin: GPIO3   # D1 mini RX  <- sensor TX
+  tx_pin: GPIO1   # D1 mini TX  -> sensor RX
+  baud_rate: 9600
+
+sensor:
+  - platform: mhz19
+    co2:
+      name: "CO2"
+    temperature:
+      name: "Temperature"   # the sensor's internal temperature, only roughly accurate
+    update_interval: 60s
+    automatic_baseline_calibration: false
